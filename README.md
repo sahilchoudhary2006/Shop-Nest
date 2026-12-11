@@ -73,7 +73,7 @@ ShopNest/
 │   │   └── utils/       # Currency, date, and smart product search utilities
 │   ├── .env.example
 │   └── index.html
-└── implementation.md
+└── package.json
 ```
 
 ---
@@ -142,8 +142,27 @@ Open `http://localhost:5173` in your browser.
 ### 4. Google OAuth Configuration
 1. Open [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services → OAuth consent screen** and configure your app (add test users while in Testing mode).
 2. Under **Credentials → Create Credentials → OAuth client ID**, select **Web application**.
-3. Add `http://localhost:5173` and `http://localhost` under **Authorized JavaScript origins**.
+3. Add `http://localhost:5173` and `http://localhost` (plus your deployed frontend URL) under **Authorized JavaScript origins**.
 4. Copy the **Client ID** into both `backend/.env` (`GOOGLE_CLIENT_ID`) and `frontend/.env` (`VITE_GOOGLE_CLIENT_ID`), then restart both servers. *(No Client Secret is needed in the frontend.)*
+
+---
+
+## Deploying on Render
+
+### Backend (Web Service)
+- **Root Directory:** `backend` *(or leave empty—the root `package.json` forwards `npm install` and `npm start` to `backend/`)*
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+- **Environment Variables:** Add all keys from `backend/.env.example`.
+
+### Frontend (Static Site)
+- **Root Directory:** `frontend`
+- **Build Command:** `npm install && npm run build`
+- **Publish Directory:** `dist`
+- **Rewrite Rule:** Add `/*` → `/index.html` (`Rewrite`) so React Router routes work on refresh.
+- **Environment Variables:**
+  - `VITE_API_URL=https://<your-render-backend>.onrender.com/api`
+  - `VITE_GOOGLE_CLIENT_ID=<your-google-client-id>`
 
 ---
 
