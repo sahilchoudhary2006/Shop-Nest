@@ -167,11 +167,15 @@ export default function GoogleLoginButton({ disabled = false, onSuccess, onError
     );
   }
 
+  const showGisOverlay = isConfigured && !disabled && !loading;
+
   return (
     <div ref={wrapperRef} className="relative w-full">
       <button
         type="button"
         disabled={disabled || loading}
+        aria-hidden={showGisOverlay && gisReady}
+        tabIndex={showGisOverlay && gisReady ? -1 : 0}
         onClick={handleFallbackClick}
         className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-[#E7E4DD] bg-white px-5 text-sm font-medium text-[#141413] shadow-2xs hover:border-[#D5D1C8] hover:bg-[#FAFAF8] disabled:cursor-not-allowed disabled:opacity-60"
       >
@@ -189,10 +193,9 @@ export default function GoogleLoginButton({ disabled = false, onSuccess, onError
       </button>
 
       {/* Official GIS rendered button overlay triggers popup natively when configured */}
-      {isConfigured && !disabled && !loading && (
+      {showGisOverlay && (
         <div
           ref={gisContainerRef}
-          aria-hidden="true"
           className={`absolute inset-0 flex items-center justify-center overflow-hidden rounded-xl opacity-[0.001] ${
             gisReady ? 'pointer-events-auto scale-x-125' : 'pointer-events-none'
           }`}
