@@ -15,6 +15,11 @@ export async function googleLogin(credential) {
   return data;
 }
 
+export async function getCurrentUser() {
+  const { data } = await api.get('/auth/me');
+  return data;
+}
+
 export async function getAllUsers() {
   const { data } = await api.get('/auth/users');
   return Array.isArray(data) ? data : [];

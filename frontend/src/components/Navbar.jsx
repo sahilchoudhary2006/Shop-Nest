@@ -87,7 +87,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="w-full border-b border-[#E7E4DD] bg-[#FAFAF8]/95 backdrop-blur-md">
+    <header className="relative z-30 w-full border-b border-[#E7E4DD] bg-[#FAFAF8]/95 backdrop-blur-md">
       {showAnnouncement && (
         <div className="relative bg-[#141413] px-8 py-2 text-center text-xs font-medium tracking-wide text-[#FAFAF8]">
           <span>Complimentary express shipping on curated orders • Secure checkout via Razorpay</span>

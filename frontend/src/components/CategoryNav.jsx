@@ -300,7 +300,7 @@ export default function CategoryNav() {
 
   return (
     <div
-      className="relative w-full border-b border-[#E7E4DD] bg-white"
+      className="relative z-20 w-full border-b border-[#E7E4DD] bg-white"
       onMouseLeave={scheduleClose}
       onMouseEnter={cancelCloseTimer}
     >

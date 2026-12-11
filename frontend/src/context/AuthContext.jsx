@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '../services/api';
 import {
+  getCurrentUser,
   googleLogin as googleLoginApi,
   loginUser as loginApi,
   registerUser as registerApi,
@@ -21,12 +22,14 @@ function readStoredUser() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => readStoredUser());
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
+  const skipNextSyncRef = useRef(false);
 
   const persistSession = useCallback((authPayload) => {
     const { token: jwtToken, _id, name, email, role } = authPayload;
     const safeUser = { _id, name, email, role };
     localStorage.setItem(TOKEN_STORAGE_KEY, jwtToken);
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(safeUser));
+    skipNextSyncRef.current = true;
     setToken(jwtToken);
     setUser(safeUser);
     return safeUser;
@@ -41,9 +44,48 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleUnauthorized = () => logout();
+    const handleStorage = (event) => {
+      if (event.key === TOKEN_STORAGE_KEY || event.key === USER_STORAGE_KEY) {
+        setToken(localStorage.getItem(TOKEN_STORAGE_KEY));
+        setUser(readStoredUser());
+      }
+    };
     window.addEventListener('shopnest:unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('shopnest:unauthorized', handleUnauthorized);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('shopnest:unauthorized', handleUnauthorized);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, [logout]);
+
+  useEffect(() => {
+    if (!token) return undefined;
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return undefined;
+    }
+    let active = true;
+
+    getCurrentUser()
+      .then((profile) => {
+        if (!active || !profile?._id) return;
+        const safeUser = {
+          _id: profile._id,
+          name: profile.name,
+          email: profile.email,
+          role: profile.role,
+        };
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(safeUser));
+        setUser(safeUser);
+      })
+      .catch(() => {
+        // 401 is handled globally by the axios interceptor; keep session on transient network/cold-start errors.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   const login = useCallback(
     async (credentials) => {

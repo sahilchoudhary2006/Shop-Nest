@@ -1,4 +1,5 @@
 import api from './api';
+import { invalidateProductsCache } from './productService';
 
 export async function createOrder({
   products,
@@ -14,6 +15,7 @@ export async function createOrder({
     verificationToken,
     couponCode,
   });
+  invalidateProductsCache();
   return data;
 }
 

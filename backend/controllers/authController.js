@@ -174,6 +174,17 @@ const googleAuth = async (req, res) => {
 };
 
 
+// Get current authenticated user profile
+const getMe = async (req, res) => {
+    return res.json({
+        _id: req.user._id,
+        name: req.user.name,
+        email: req.user.email,
+        role: req.user.role,
+    });
+};
+
+
 // get all users  (getUsers)
 
 
@@ -193,6 +204,7 @@ module.exports = {
     registerUser,
     loginUser,
     googleAuth,
+    getMe,
     getUsers,
 };
 

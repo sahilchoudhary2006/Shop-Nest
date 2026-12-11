@@ -7,11 +7,21 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000,
+  timeout: 65000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+const TRANSIENT_STATUS_CODES = new Set([502, 503, 504]);
+const MAX_GET_RETRIES = 2;
+
+function isTransientGetError(error) {
+  const method = error.config?.method?.toLowerCase();
+  if (method !== 'get') return false;
+  if (!error.response) return true;
+  return TRANSIENT_STATUS_CODES.has(error.response.status);
+}
 
 api.interceptors.request.use(
   (config) => {
@@ -29,11 +39,23 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const config = error.config;
+    if (config && isTransientGetError(error)) {
+      config._retryCount = config._retryCount || 0;
+      if (config._retryCount < MAX_GET_RETRIES) {
+        config._retryCount += 1;
+        await new Promise((resolve) => setTimeout(resolve, 1500 * config._retryCount));
+        return api(config);
+      }
+    }
+
     const status = error.response?.status;
-    const requestUrl = error.config?.url || '';
+    const requestUrl = config?.url || '';
     const isAuthAttempt =
-      requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
+      requestUrl.includes('/auth/login') ||
+      requestUrl.includes('/auth/register') ||
+      requestUrl.includes('/auth/google');
 
     if (status === 401 && !isAuthAttempt) {
       localStorage.removeItem(TOKEN_STORAGE_KEY);
