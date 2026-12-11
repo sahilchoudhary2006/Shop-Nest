@@ -73,6 +73,7 @@ ShopNest/
 │   │   └── utils/       # Currency, date, and smart product search utilities
 │   ├── .env.example
 │   └── index.html
+├── index.js             # Root entrypoint forwarding to backend/index.js
 └── package.json
 ```
 
