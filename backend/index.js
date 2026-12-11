@@ -8,7 +8,32 @@ connectDB();
 
 
 const app = express();
-app.use(cors());
+
+const allowedOrigins = Array.from(
+    new Set([
+        "http://localhost:5173",
+        "https://shopnest-nu-five.vercel.app",
+        ...(process.env.FRONTEND_URL
+            ? process.env.FRONTEND_URL.split(",")
+                  .map((url) => url.trim().replace(/\/$/, ""))
+                  .filter(Boolean)
+            : []),
+    ])
+);
+
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+            return callback(new Error(`CORS policy blocked origin: ${origin}`));
+        },
+        methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    })
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
